@@ -4,16 +4,11 @@
 import sys
 from pathlib import Path
 
-# 1. Get the directory of pi_vision.py (/home/calia/autonomous-gokart/vision)
 CURRENT_DIR = Path(__file__).resolve().parent
-
-# 2. Get the parent directory (/home/calia/autonomous-gokart)
 PARENT_DIR = CURRENT_DIR.parent
 
-# 3. Add the parent directory to Python's system path before importing
 if str(PARENT_DIR) not in sys.path:
-    sys.path.insert(0, str(PARENT_DIR))  # insert(0, ...) forces Python to check here first
-
+    sys.path.insert(0, str(PARENT_DIR))
 
 
 import cv2
@@ -24,7 +19,7 @@ from picamera2 import Picamera2
 def process_img(img):
     #essentially, this func returns the x coordinate of the center of the taped line OR if no line found, returns none
 
-    if img.any(): #truth value for an array w more than one element is ambiguous, so use a.any() or a.all() -- this is what the terminal said
+    if img.any(): # change to img is not None???
         #turn it to gray, blur, etc
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
 
@@ -38,7 +33,7 @@ def process_img(img):
         gblur = cv2.GaussianBlur(mblur, (5,5), 0)
         _, thresh = cv2.threshold(gblur, 0, 255, cv2.THRESH_BINARY+cv2.THRESH_OTSU)
 
-        #code blow finds x coordinate of center of taped line
+        #code below finds x coordinate of center of taped line
         contours, _ = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
 
         if contours:
@@ -60,7 +55,7 @@ def process_img(img):
         return None
 
 def calc_steering_error(line_center):
-    if line_center:
+    if line_center is not None:
         img_center = (constants.width) / 2
         steering_error = line_center - img_center
         #positive value = line to the right = steer to the right
@@ -96,5 +91,7 @@ def main(frame_count): #main!
 
 
 #################
-frame_count = 10
-main(frame_count)
+
+if __name__ == "__main__":
+    frame_count = 10
+    main(frame_count)
